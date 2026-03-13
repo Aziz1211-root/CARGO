@@ -1,0 +1,46 @@
+﻿@inject Product_context db;
+@{
+    ViewData["Title"] = "Инвойс";
+
+}
+<h1>@ViewData["Title"]</h1>
+
+ <a class = "btn btn-primary btn-lg"    data-toggle="modal" data-target="#my-modal">Создать новый Инвойс</a>
+ <a class = "btn btn-primary btn-lg" asp-controller="Home" asp-action="Warehouse">Склад</a>
+<div class="modal fade" id="my-modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">ДАЙТИ НОМЕР ИНВОЙСУ</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+          <form id="myForm" method = "post" action = "/Home/InvoiceForm"  >
+        <div class="form-group">
+            <label for="Invoice">ИНВОЙС:</label>
+            <input type="text" class="form-control" name="Invoice" placeholder="Инвойс" required />
+          </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="submit" id="submitBtn" class="btn btn-primary">Save changes</button>
+          </div>
+          </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<br />
+<br />
+
+<div class="center-block">
+     @foreach(Product product in db.Products.GroupBy(p => p.invoice).Select(g => g.First()).AsEnumerable().Where(p => p.invoice != 1000).ToList())
+    {
+        <div class="card">
+        <h1 style = "text-align:center" class="text-center"><a asp-controller="Home" asp-action="addInvoice" asp-route-id="@product.invoice">@product.invoice</a></h1>
+        </div>
+    }
+</div>
+

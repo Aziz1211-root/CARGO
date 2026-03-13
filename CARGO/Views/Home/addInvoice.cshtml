@@ -1,0 +1,48 @@
+﻿@inject Product_context db; 
+@{
+    ViewData["Title"] = $"Добавить инвойс {ViewBag.Invoice}";
+    int invoiceId = ViewBag.Invoice; // Более подходящее имя переменной
+    Random random = new Random();
+    int RandomNumber = random.Next(1000, 1000000);
+    var a = db.Products.Where(p => p.invoice == invoiceId && p.status != 1);
+    var productsForInvoice = db.Products.Where(p => p.invoice == invoiceId && p.status != 1).ToList();
+}
+<h1 style = "text-align:center">@ViewBag.Invoice</h1>
+<h1>Список клиентов</h1>
+
+ <a  class = "btn btn-primary btn-lg" style = "text-align:center" asp-controller="Home" asp-action="Camera" asp-route-id="@ViewBag.Invoice" asp-route-status="2">Camera</a>
+<h2>Общий вес: @productsForInvoice.Sum(p => p.weight ) Итоговая сумма: @productsForInvoice.Sum(p => p.total ) Место: @productsForInvoice.Sum(p => p.place )</h2>
+<input type="text" id="myInput" onkeyup="filterTable()" placeholder="Поиск..." title="Type in a name">
+<div style = "overflow-x:auto">
+<table id="myTable" data-order="asc" >
+    <thead>
+      <tr class="header">
+        <th onclick="sortTable(0)">Client</th>
+        <th onclick="sortTable(1)">City</th>
+        <th onclick="sortTable(2)">Number</th>
+        <th onclick="sortTable(3)">Denomination</th>
+        <th onclick="sortTable(4)">Weight</th>
+        <th onclick="sortTable(5)">Price</th>
+        <th onclick="sortTable(6)">Total</th>
+        <th onclick="sortTable(7)">Fish</th>
+        <th>Remove</th>
+    </tr>
+    </thead>
+    <tbody>
+           @foreach (Product product in a)
+    {
+     <tr>
+        <td>@product.client</td>
+        <td>@product.city</td>
+        <td>@product.number</td>
+        <td>@product.denomination</td>
+        <td>@product.weight</td>
+        <td>@product.price</td>
+        <th>@product.total</th>
+        <td>@product.id</td>
+        <th><form action = "/Home/Remove" method = "post"><input type = "hidden" name="invoice" value = "@ViewBag.Invoice"/><input type = "hidden" name = "id" value = "@product.id"/><button type = "submit" class="btn btn-outline-danger btn-sm delete-button">Убрать</button></form></th>
+    </tr>
+    }
+    </tbody>
+  </table>
+  </div>

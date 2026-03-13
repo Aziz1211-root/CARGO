@@ -1,0 +1,97 @@
+﻿@model IEnumerable<CARGO.Models.Product>
+@{
+    ViewData["Title"] = "Report Page";
+
+    
+            ViewData["2"] = "В пути";
+            ViewData["3"] = "В складе";
+            ViewData["4"] = "Заплатил";
+            ViewData["5"] = "Доствака 1";
+            ViewData["6"] = "Доствака 2";
+}
+<div class="container">
+  <h2>Cписок InVoice @ViewBag.InVoice</h2>
+  <h5>Проверка <a asp-controller="Home" asp-action="Camera" asp-route-id="@ViewBag.InVoice" asp-route-status="3">Camera</a></h5>
+  <h5>Продать <a asp-controller="Home" asp-action="Camera" asp-route-id="@ViewBag.InVoice" asp-route-status="4">Camera</a></h5>
+  <br />
+  <button id="toggleButton" class="btn btn-primary btn-lg btn-block">Показать/Скрыть</button>
+  <br />
+  <input type="text" id="myInput" onkeyup="filterTable()" placeholder="Поиск..." title="Type in a name">
+  <div style = "overflow-x:auto">
+  <table  id="myTable" data-order="asc" >
+    <thead>
+      <tr class="header">
+        <th onclick="sortTable(0)">Client</th>
+        <th onclick="sortTable(1)" id="hidden">City</th>
+        <th onclick="sortTable(2)">Number</th>
+        <th onclick="sortTable(3)" id="hidden">Denomination</th>
+        <th onclick="sortTable(4)" id="hidden">Place</th>
+        <th onclick="sortTable(5)">Weight</th>
+        <th onclick="sortTable(6)" id="hidden">Price</th>
+        <th onclick="sortTable(7)">Total</th>
+        <th id="hidden">FISH</th>
+        <th onclick="sortTable(8)">Status</th>
+    </tr>
+    </thead>
+    <tbody>
+           @foreach(Product product in Model)
+    {
+     <tr>
+        <td>@product.client</td>
+        <td id="hidden">@product.city</td>
+        <td>@product.number</td>
+        <td id="hidden">@product.denomination</td>
+        <td id="hidden">@product.place</td>
+        <td>@product.weight</td>
+        <td id="hidden">@product.price</td>
+        <td>@product.total</td>
+        <td id="hidden">@product.id</td>
+        <td style="width: 250px; min-width: 200px;"><select class="mySelect form-control">
+        <option value="" disabled selected>@ViewData[$"{product.status}"]</option> 
+        <option value="2&@product.id" >В пути</option>
+        <option value="3&@product.id" >В складе</option>
+        <option value="4&@product.id" >Заплатил</option>
+        <option value="5&@product.id" >Доствака 1</option>
+        <option value="6&@product.id" >Доствака 2</option>
+    </select></td>
+    </tr>
+    }
+    </tbody>
+  </table>
+  <table id="myTable">
+       <tr>
+        <th>ИТОГ</th>
+        <th>Место: @ViewBag.place</th>
+        <th>Весь: @ViewBag.weight</th>
+        <th>Cумма: @ViewBag.totle</th>
+       </tr>
+    </table>
+  </div>
+</div>
+<br />
+<script>
+const selectElements = document.getElementsByClassName('mySelect');
+
+for (let i = 0; i < selectElements.length; i++) {
+    selectElements[i].addEventListener('change', function() {
+        const selectedValue = this.value;
+        doom(selectedValue);
+    });
+}
+function doom(selectedValue)
+{
+let parts = selectedValue.split("&");
+
+
+// Accessing individual parts
+let firstPart = parts[0];
+let secondPart = parts[1];
+let formData = new FormData();
+formData.append('status', firstPart);
+formData.append('id', secondPart)
+formData.append('invoice', @ViewBag.InVoice)
+fetch('/Home/ChangeStatus', {method: 'post', body: formData}).catch(error => {alert("error");});
+
+}
+</script>
+

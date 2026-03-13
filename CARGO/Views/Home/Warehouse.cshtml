@@ -1,0 +1,293 @@
+﻿@inject Product_context db; 
+@{
+    ViewData["Title"] = "Склад";
+    Random random = new Random();
+    int RandomNumber = random.Next(1000, 1000000);
+    var a = db.Products.Where(p => p.status == 1);
+    var productsForInvoice = db.Products.Where(p => p.status == 1).ToList();
+}
+<h1 style = "text-align:center">Добавьте товар</h1>
+<form action = "/Home/addObject" method="post" >
+    <div class="form-group">
+        <label>Client</label>
+        <input name = "client" class="form-control" required />
+    </div>
+    <div class="form-group">
+        <label>Number</label>
+        <input name = "number" id = "number" class="form-control" required />
+    </div>
+    <div class="form-group">
+        <label>City</label>
+        <input name = "city" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Denomination</label>
+        <input name = "denomination" class="form-control" required />
+    </div>
+    <div class="form-group">
+        <label>Weight</label>
+        <input name = "weight" id = "kg" class="form-control" oninput="validateInput(this)" required />
+    </div>
+    <div class="form-group">
+        <label>Price</label>
+        <input name = "price" class="form-control" oninput="validateInput(this)" required />
+    </div>
+    
+    <hr />
+    <input type = "hidden" name = "invoice" value = "1000" />
+    <input type = "hidden" name = "id" id = "fish" value = "@RandomNumber" />
+    <button type = "button" onclick ="submitForm()">qr code</button>
+    <button type="submit" class="btn btn-primary">Отправить</button>
+</form>
+
+
+<h1>Список клиентов</h1>
+<h2>Общий вес: @productsForInvoice.Sum(p => p.weight ) Итоговая сумма: @productsForInvoice.Sum(p => p.total ) Место: @productsForInvoice.Sum(p => p.place )</h2>
+<input type="text" id="myInput" onkeyup="filterTable()" placeholder="Поиск..." title="Type in a name">
+<div style = "overflow-x:auto">
+<table id="myTable" data-order="asc" >
+    <thead>
+      <tr class="header">
+        <th onclick="sortTable(0)">Client</th>
+        <th onclick="sortTable(1)">City</th>
+        <th onclick="sortTable(2)">Number</th>
+        <th onclick="sortTable(3)">Denomination</th>
+        <th onclick="sortTable(4)">Weight</th>
+        <th onclick="sortTable(5)">Price</th>
+        <th onclick="sortTable(6)">Total</th>
+        <th>Отправить</th>
+        <th>Действие</th>
+    </tr>
+    </thead>
+    <tbody>
+           @foreach (Product product in a)
+    {
+     <tr>
+        <td>@product.client</td>
+        <td>@product.city</td>
+        <td>@product.number</td>
+        <td>@product.denomination</td>
+        <td>@product.weight</td>
+        <td>@product.price</td>
+        <th>@product.total</th>
+        <td><form action = "/Home/Send" method = "post"><input type = "hidden" name = "id" value = "@product.id" /><input style="width: 40px;" type = "text" name = "Invoice" /><input type = "submit" /></form></td>
+        <td style = "display:none">@product.id</td>
+        <td style = "display:none">@product.invoice</td>
+        <th><button id="editButton">Изменить</button><br /><form action = "/Home/Clean" method="post" ><button type = "submit" class="btn btn-outline-danger btn-sm delete-button">Удалить</button><input type = "hidden" name = "id" value = "@product.id" /><input type = "hidden" name = "invoice" value = "1000"/></form></th>
+    </tr>
+    }
+    </tbody>
+  </table>
+  </div>
+
+
+<script>
+
+    function openPopup(row) {
+  let names = ["client", "city", "number", "denomination", "weight", "price", "id", "invoice"];
+  // Получаем ячейки строки таблицы
+  const cells = row.querySelectorAll('td');
+
+  // Создаем всплывающее окно с формой
+  const popup = document.createElement('div');
+  popup.classList.add('popup');
+
+  const form = document.createElement('form');
+  form.classList.add('popup-form', 'p-4', 'rounded', 'shadow');
+  form.action = '/Home/ChangeBase'; // Устанавливаем действие для формы
+  form.method = 'post'; // Указываем метод отправки (POST)
+
+  // Создаем заголовок
+  const title = document.createElement('h5');
+  title.textContent = 'Изменение данных';
+  form.appendChild(title);
+
+  // Добавляем поля формы с данными из ячеек
+  cells.forEach((cell, index) => {
+    // Пропускаем кнопку
+    if (cell.querySelector('button[id="editButton"]')) {
+      return;
+    }
+    if(index == 2)
+    {
+        number = cell.textContent;
+    }
+    else if(index == 4)
+    {
+        kg =  cell.textContent;
+    }
+    else if(index == 6)
+    {
+        id = cell.textContent;
+    }
+
+    
+    const [label, input] = createFormField(names[index], cell.textContent, names[index]);
+    const formGroup = document.createElement('div');
+    formGroup.classList.add('form-group');
+    formGroup.appendChild(label);
+    formGroup.appendChild(input);
+    form.appendChild(formGroup);
+  });
+
+
+  // Создаем кнопки
+  const buttonGroup = document.createElement('div');
+  buttonGroup.classList.add('d-flex', 'justify-content-end');
+
+  const submitButton = document.createElement('button'); // Используем button, а не input
+  submitButton.type = 'submit';
+  submitButton.classList.add('btn', 'btn-primary', 'mr-2');
+  submitButton.textContent = 'Изменить';
+  buttonGroup.appendChild(submitButton);
+
+  const closeButton = document.createElement('button');
+  closeButton.type = 'button';
+  closeButton.classList.add('btn', 'btn-secondary');
+  closeButton.textContent = 'Закрыть';
+  closeButton.addEventListener('click', () => {
+    document.body.removeChild(popup);
+  });
+
+  const QRButton = document.createElement('button');
+  QRButton.type = 'button';
+  QRButton.classList.add('btn', 'btn-secondary');
+  QRButton.textContent = 'qr - code';
+  QRButton.addEventListener('click', () => {
+    sendZplToPrinter(number, kg, id);
+  });
+
+  buttonGroup.appendChild(closeButton);
+  buttonGroup.appendChild(QRButton);
+
+  form.appendChild(buttonGroup);
+  popup.appendChild(form);
+
+  // Добавляем всплывающее окно на страницу
+  document.body.appendChild(popup);
+  v
+  // Обработчик события submit формы
+  form.addEventListener('submit', (event) => {
+    event.preventDefault(); // Предотвращаем стандартное поведение формы
+
+    // Собираем данные из формы
+    const formData = new FormData(form);
+    
+    // Отправка данных на сервер с помощью AJAX
+    fetch('/Home/ChangeBase', {
+      method: 'POST',
+      body: formData
+    })
+    .catch(error => {
+      console.error('Ошибка отправки данных:', error);
+    });
+  });
+}
+
+// Вспомогательная функция для создания полей формы
+function createFormField(label, value, name) {
+  const labelElement = document.createElement('label');
+  if(label == "id")
+    {
+    }
+    else if(label == "invoice")
+    {
+    }
+    else
+    {
+        labelElement.classList.add('form-label');
+        labelElement.textContent = label + ':';
+    }
+
+  const input = document.createElement('input');
+
+   if(name == "id")
+    {
+        input.type = 'hidden';
+    }
+    else if(name == "invoice")
+    {
+        input.type = 'hidden';
+    }
+    else
+    {
+        input.type = 'text';
+        input.oninput = function() {
+    validateInput(this);};
+    }
+
+  input.value = value;
+
+  input.name = name;
+  input.classList.add('form-control');
+  input.required = true;
+
+  return [labelElement, input];
+}
+
+// Пример использования:
+const table = document.querySelector('table');
+table.addEventListener('click', (event) => {
+  // Проверяем, что клик был по кнопке
+  if (event.target.id === 'editButton') {
+    const row = event.target.closest('tr'); // Находим родительскую строку
+
+    openPopup(row);
+  }
+});
+
+
+
+
+    
+
+
+    function submitForm() {
+    const number = document.getElementById('number').value;
+    const kg = document.getElementById('kg').value;
+    const id = document.getElementById('fish').value;
+    
+    if(number && kg && id == null)
+    {
+      alert("no object");
+    }
+    else
+    {
+      sendZplToPrinter(number, kg, id)
+    }
+  }
+
+
+
+    // Функция для подключения к принтеру и отправки команды ZPL
+    async function sendZplToPrinter(number, kg, id) {
+        const zplCommand = "^XA^PW462^LL319^FO0,20^FB462,1,0,C,0^ADN,35,20^FD"+number+","+kg+"kg^FS^FO110,80^BQN,7,25^FDQA,"+id+"^FS^XZ";
+        try {
+            // Запрос на подключение к Bluetooth-устройству с нужным сервисом
+            const device = await navigator.bluetooth.requestDevice({
+                filters: [{ name: 'XP-420B' }],
+                optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb'] // UUID сервиса, связанного с принтером
+            });
+
+            // Подключение к устройству
+            const server = await device.gatt.connect();
+
+            // Получение сервиса
+            const service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
+
+            // Получение характеристики для записи данных
+            const characteristic = await service.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
+
+            // Преобразование команды ZPL в массив байтов
+            const encoder = new TextEncoder();
+            const zplArrayBuffer = encoder.encode(zplCommand);
+
+            // Отправка команды ZPL к принтеру
+            await characteristic.writeValue(zplArrayBuffer);
+
+            console.log('Команда ZPL успешно отправлена принтеру');
+        } catch (error) {
+            console.error('Ошибка при отправке команды ZPL:', error);
+        }
+    }
+  </script>

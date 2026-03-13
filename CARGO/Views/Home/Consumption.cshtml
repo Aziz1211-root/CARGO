@@ -1,0 +1,96 @@
+﻿@model CARGO.Models.FormData;
+@inject Product_context db;
+@{
+    ViewData["Title"] = "Page";
+    int num = 1;
+    int in_ = ViewBag.InVoice;
+    var doo = db.Products.Where(p => p.invoice == in_ && p.status == 3);
+}
+<h1 style = "text-align:center">Расходы инвойс @ViewBag.InVoice</h1>
+<hr />
+ <form asp-controller="Home" asp-action="SubmitForm" method="post">
+    <div class="form-group">
+        <label asp-for="Denomination"></label>
+        <input asp-for="Denomination" class="form-control" required />
+        <span asp-validation-for="Denomination" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Value"></label>
+        <input asp-for="Value" class="form-control" required/>
+        <span asp-validation-for="Value" class="text-danger"></span>
+    </div>
+    <hr />
+    <input asp-for="invoice" type = "hidden" value = "@ViewBag.InVoice" />
+    <button type="submit" class="btn btn-primary">Отправить</button>
+</form>
+
+<h1 style = "text-align: center" >инвойс @ViewBag.InVoice</h1>
+
+<table class="table table-hover">
+    <thead>
+      <tr>
+        <th>№</th>
+        <th>Denomination</th>
+        <th>Value</th>
+    </tr>
+    </thead>
+    <tbody>
+      @foreach(Consumption doom in db.Consumptions.Where(p => p.Invoice == in_).ToList())
+      {
+     <tr>
+        <td>@(num++)</td>
+        <td>@doom.Denomination</td>
+        <td>@doom.Value</td>
+        <th><form action = "/Home/CleanCon" method="post" ><button type = "submit" class="btn btn-outline-danger btn-sm delete-button">Удалить</button><input type = "hidden" name = "id" value = "@doom.id" /><input type = "hidden" name = "invoice" value = "@ViewBag.InVoice"/></form></th>
+     </tr>
+      }
+    </tbody>
+    <tfoot>
+       <tr>
+        <td>ИТОГ</td>
+        <td>приход @ViewBag.totle2</td>
+        <td>расход @ViewBag.totle</td>
+       </tr>
+    </tfoot>
+  </table>
+
+
+   <h1 style = "text-align: center" > Долг @ViewBag.InVoice</h1>
+
+  <table class="table table-hover">
+    <thead>
+      <tr>
+        <th>client</th>
+        <th>number</th>
+        <th>total</th>
+    </tr>
+    </thead>
+    <tbody>
+        @foreach(var roo in doo)
+      {
+     <tr>
+        <td>@roo.client</td>
+        <td>@roo.number</td>
+        <td>@roo.total</td>
+     </tr>
+      }
+    </tbody>
+  </table>
+  <hr />
+  <h1><a href="@Url.Action("ExportData", "Home", new { InVoice = ViewBag.InVoice})">отчет Excel</a></h1>
+  <hr />
+  <script>
+   // При загрузке страницы
+        window.addEventListener('load', () => {
+            const denominationInput = document.getElementById('Denomination');
+            const valueInput = document.getElementById('Value');
+
+            // Очистка значений при загрузке
+            denominationInput.value = '';
+            valueInput.value = '';
+        });
+        </script>
+
+
+
+
